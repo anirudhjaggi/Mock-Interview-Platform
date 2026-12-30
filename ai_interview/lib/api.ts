@@ -44,10 +44,23 @@ export const api = {
     getInterview: (interviewId: string) =>
         fetchFromApi(`/interview/${interviewId}`),
 
+    getInterviews: (userId?: string, email?: string) => {
+        const params = new URLSearchParams();
+        if (userId) params.append("userId", userId);
+        if (email) params.append("email", email);
+        const qs = params.toString();
+        return fetchFromApi(qs ? `/interviews?${qs}` : "/interviews");
+    },
+
     stopInterview: (interviewId: number) =>
         fetchFromApi("/stop-interview", {
             method: "POST",
             body: JSON.stringify({ interviewId }),
+        }),
+
+    deleteInterview: (interviewId: number | string) =>
+        fetchFromApi(`/interview/${interviewId}`, {
+            method: "DELETE",
         }),
 
     saveEvaluation: (data: any) =>
@@ -55,4 +68,21 @@ export const api = {
             method: "POST",
             body: JSON.stringify(data),
         }),
+
+    parseResume: async (file: File) => {
+        const formData = new FormData();
+        formData.append("file", file);
+        
+        const response = await fetch("/api/parse-resume", {
+            method: "POST",
+            body: formData,
+        });
+        
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.detail || errorData.error || "Failed to parse resume");
+        }
+        
+        return response.json();
+    },
 };

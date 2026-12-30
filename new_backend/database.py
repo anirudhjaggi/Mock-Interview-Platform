@@ -30,8 +30,8 @@ async def create_interview_session(
                 "role": role,
                 "notes": notes,
                 "interview_type": metadata.get("interviewType", "Technical"),
-                "voice": "Mark",  # Fixed voice — always Mark
-                "agent_name": metadata.get("agentName", "Alex"),
+                "voice": "Chinmay-English-Indian",  # Fixed voice
+                "agent_name": metadata.get("agentName", "Chinmay"),
                 "company_name": metadata.get("companyName"),
                 "resume": metadata.get("resume"),
                 "custom_instructions": metadata.get("customInstructions"),
@@ -70,6 +70,7 @@ async def save_interview_transcript(
     call_id: str,
     transcript: str,
     summary: str,
+    speaker: str = "combined"
 ) -> list[dict]:
     """Insert a transcript entry for a completed call."""
     result = (
@@ -78,6 +79,7 @@ async def save_interview_transcript(
             {
                 "interview_id": interview_id,
                 "call_id": call_id,
+                "speaker": speaker,
                 "transcript": transcript,
                 "summary": summary,
                 "created_at": _now(),

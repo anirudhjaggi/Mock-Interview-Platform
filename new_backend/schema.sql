@@ -60,8 +60,8 @@ CREATE TABLE interviews (
   -- Interview Details
   role VARCHAR(255) NOT NULL,
   interview_type VARCHAR(50) NOT NULL DEFAULT 'Technical',
-  voice VARCHAR(100) NOT NULL DEFAULT 'Mark',
-  agent_name VARCHAR(255) NOT NULL DEFAULT 'ALEX',
+  voice VARCHAR(100) NOT NULL DEFAULT 'Chinmay-English-Indian',
+  agent_name VARCHAR(255) NOT NULL DEFAULT 'Chinmay',
   company_name VARCHAR(255),
   
   -- Resume and Context (for RAG integration with Ultravox)
@@ -214,10 +214,10 @@ COMMENT ON TABLE interviews IS 'Main interviews table - stores all interview met
 COMMENT ON TABLE transcripts IS 'Real-time transcripts from Ultravox calls - stores speaker and transcript content';
 COMMENT ON TABLE evaluations IS 'Interview evaluation scores and feedback from interviewers, including Groq AI analysis';
 
-COMMENT ON COLUMN interviews.agent_name IS 'Name of the AI agent (default: ALEX)';
+COMMENT ON COLUMN interviews.agent_name IS 'Name of the AI agent (default: Chinmay)';
 COMMENT ON COLUMN interviews.company_name IS 'Company name for the interview';
 COMMENT ON COLUMN interviews.interview_type IS 'Type of interview: Technical, HR, Behavioral, Other';
-COMMENT ON COLUMN interviews.voice IS 'Ultravox voice: Mark, Scarlett, Kristin, Sky, Santa';
+COMMENT ON COLUMN interviews.voice IS 'Ultravox voice: Chinmay-English-Indian, Mark, Scarlett, Kristin, Sky, Santa';
 COMMENT ON COLUMN interviews.resume IS 'Candidate resume text for RAG context in Ultravox';
 COMMENT ON COLUMN interviews.custom_instructions IS 'Custom system instructions for the AI interviewer';
 COMMENT ON COLUMN interviews.duration_seconds IS 'Interview duration in seconds';

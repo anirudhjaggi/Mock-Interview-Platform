@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { Controller, Control, FieldValues, Path } from "react-hook-form";
 import {
   FormItem,
@@ -6,7 +9,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-
+import { Eye, EyeOff } from "lucide-react";
 
 interface FormFieldProps<T extends FieldValues> {
   control: Control<T>;
@@ -14,6 +17,7 @@ interface FormFieldProps<T extends FieldValues> {
   label: string;
   placeholder?: string;
   type?: "text" | "email" | "password";
+  labelRight?: React.ReactNode;
 }
 
 const FormField = <T extends FieldValues>({
@@ -22,21 +26,41 @@ const FormField = <T extends FieldValues>({
   label,
   placeholder,
   type = "text",
+  labelRight,
 }: FormFieldProps<T>) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const isPassword = type === "password";
+
   return (
     <Controller
       control={control}
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel className="label">{label}</FormLabel>
+          <div className="flex items-center justify-between mb-1">
+            <FormLabel className="label">{label}</FormLabel>
+            {labelRight}
+          </div>
           <FormControl>
-            <Input
-              className="input"
-              type={type}
-              placeholder={placeholder}
-              {...field}
-            />
+            <div className="relative">
+              <Input
+                className={`input ${isPassword ? "pr-10" : ""}`}
+                type={isPassword && showPassword ? "text" : type}
+                placeholder={placeholder}
+                {...field}
+              />
+              {isPassword && (
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors focus:outline-none p-1 cursor-pointer"
+                  tabIndex={-1}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              )}
+            </div>
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -45,4 +69,4 @@ const FormField = <T extends FieldValues>({
   );
 };
 
-export default FormField
+export default FormField;

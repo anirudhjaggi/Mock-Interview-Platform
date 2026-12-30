@@ -8,7 +8,9 @@ import {
   MessageSquare,
   Headphones,
   Sparkles,
+  ArrowLeft,
 } from "lucide-react";
+import Link from "next/link";
 
 
 type BtnProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -90,9 +92,18 @@ export default function Page() {
 
   return (
     <div className="min-h-screen w-full bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-black text-slate-100">
+      {/* Floating back button */}
+      <Link
+        href="/"
+        className="fixed top-5 left-5 z-50 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-black/50 px-4 py-2.5 text-sm font-medium text-slate-300 backdrop-blur-md shadow-lg hover:bg-white/10 hover:text-white transition-all duration-200 group"
+      >
+        <ArrowLeft size={16} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
+        Home
+      </Link>
+
       {/* Top strip */}
       <header className="sticky top-0 z-10 border-b border-white/10 bg-black/40 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 pl-28 2xl:pl-4">
           <div className="flex items-center gap-3">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-indigo-600/80 ring-1 ring-white/20">
               <Sparkles size={18} />

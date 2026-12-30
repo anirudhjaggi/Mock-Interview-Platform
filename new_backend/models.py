@@ -13,7 +13,7 @@ class ScheduleInterviewRequest(BaseModel):
     candidateEmail: str
     role: str
     interviewType: Optional[str] = "Technical"
-    agentName: Optional[str] = "Alex"
+    agentName: Optional[str] = "Chinmay"
     companyName: Optional[str] = None
     resume: Optional[str] = None
     customInstructions: Optional[str] = None
@@ -27,11 +27,11 @@ class StartVoiceSessionRequest(BaseModel):
     candidateEmail: Optional[str] = None
     role: Optional[str] = None
     interviewType: Optional[str] = "Technical"
-    voice: Optional[str] = "Mark"
+    voice: Optional[str] = "Chinmay-English-Indian"
     resume: Optional[str] = None
     customInstructions: Optional[str] = None
     notes: Optional[str] = None
-    agentName: Optional[str] = "Alex"
+    agentName: Optional[str] = "Chinmay"
     companyName: Optional[str] = "our company"
 
 

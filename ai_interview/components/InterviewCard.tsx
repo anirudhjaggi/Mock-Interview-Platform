@@ -2,17 +2,8 @@ import React from 'react'
 import dayjs from 'dayjs';
 import Image from 'next/image';
 import { getRandomInterviewCover } from "@/lib/utils";
-import { interviewCovers } from '@/constants';
-import { Button } from './ui/button';
 import Link from 'next/link';
-
-import DisplayTechIcons from './DisplayTechIcons';
-
-interface Feedback {
-  totalScore: number;
-  finalAssessment: string;
-  createdAt: string;
-}
+import { Loader2, FileText, Play, AlertTriangle } from 'lucide-react';
 
 interface InterviewCardProps {
   interviewid: string | number;
@@ -21,7 +12,63 @@ interface InterviewCardProps {
   type: string;
   techstack: string[];
   createdAt: string;
+  status?: string;
+  score?: number | null;
 }
+
+const statusConfig: Record<
+  string,
+  {
+    label: string;
+    dotColor: string;
+    labelColor: string;
+    labelBg: string;
+    btnText: string;
+    btnIcon: React.ReactNode;
+    btnClass: string;
+  }
+> = {
+  evaluated: {
+    label: 'Evaluated',
+    dotColor: 'bg-emerald-500',
+    labelColor: 'text-emerald-400',
+    labelBg: 'bg-emerald-500/10 ring-emerald-500/20',
+    btnText: 'View Report',
+    btnIcon: <FileText size={13} />,
+    btnClass:
+      'bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-900/30',
+  },
+  scheduled: {
+    label: 'Not Started',
+    dotColor: 'bg-slate-400',
+    labelColor: 'text-slate-400',
+    labelBg: 'bg-slate-500/10 ring-slate-500/20',
+    btnText: 'Start',
+    btnIcon: <Play size={13} />,
+    btnClass:
+      'bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-900/30',
+  },
+  processing: {
+    label: 'Processing',
+    dotColor: 'bg-yellow-400',
+    labelColor: 'text-yellow-400',
+    labelBg: 'bg-yellow-500/10 ring-yellow-500/20',
+    btnText: '',
+    btnIcon: <Loader2 size={13} className="animate-spin" />,
+    btnClass: 'bg-yellow-500/10 text-yellow-400 cursor-default',
+  },
+  completed: {
+    label: 'Incomplete',
+    dotColor: 'bg-orange-400',
+    labelColor: 'text-orange-400',
+    labelBg: 'bg-orange-500/10 ring-orange-500/20',
+    btnText: 'Try Again',
+    btnIcon: <AlertTriangle size={13} />,
+    btnClass: 'bg-slate-700 hover:bg-slate-600 text-slate-200',
+  },
+};
+
+const fallbackConfig = statusConfig['scheduled'];
 
 const InterviewCard = ({
   interviewid,
@@ -30,56 +77,99 @@ const InterviewCard = ({
   type,
   techstack,
   createdAt,
+  status = 'scheduled',
+  score,
 }: InterviewCardProps) => {
-  const feedback = null as Feedback | null;
+  const cfg = statusConfig[status] ?? fallbackConfig;
   const normalizedType = /mix/gi.test(type) ? 'Mixed' : type;
-  const formattedDate = dayjs(feedback?.createdAt || createdAt || Date.now()).format("MMM-DD-YYYY");
+  const formattedDate = dayjs(createdAt || Date.now()).format('MMM DD, YYYY');
+
+  const href =
+    status === 'evaluated'
+      ? `/interview/${interviewid}/feedback`
+      : `/interview/${interviewid}`;
+
+  const showScore = status === 'evaluated' && score != null && Number(score) > 0;
+  const scoreNum = Number(score);
+  const scoreColor =
+    scoreNum >= 7.5
+      ? 'text-emerald-400'
+      : scoreNum >= 5
+      ? 'text-yellow-400'
+      : 'text-rose-400';
+
   return (
-    <div className="card-border w-[360px] max-sm:w-full min-h-96">
-      <div className="card-interview">
-        <div>
-          <div className="absolute top-0 right-0 w-fit px-4 py-2 rounded-bl-lg bg-gradient-to-tr from-purple-600 to-blue-500 text-white text-sm">
-            <p className="badge-text">{normalizedType}</p>
-          </div>
+    <div className="card-border w-full">
+      <div className="card-interview !p-4 !gap-3 !min-h-0">
+        {/* Type badge */}
+        <div className="absolute bottom-0 left-0 px-3 py-1 rounded-tr-lg bg-gradient-to-tr from-purple-600 to-blue-500 text-white text-[11px] font-semibold">
+          {normalizedType}
+        </div>
+
+        {/* Top row: avatar + score */}
+        <div className="flex items-center justify-between">
           <Image
             src={getRandomInterviewCover()}
             alt="cover-image"
-            width={90}
-            height={90}
-            className="rounded-full object-fit size-[60px]"
+            width={44}
+            height={44}
+            className="rounded-full object-cover size-[44px] shrink-0"
           />
-          <h3 className='mt-5 capitalize text-lg'>
-            {role} - {techstack.join(", ")}
-          </h3>
-          <div className='flex flex-row gap-5 mt-3'>
-            <div className='flex flex-row gap-2'>
-              <Image src="/calendar.svg" alt="calendar-icon" width={16} height={16} style={{ height: 'auto' }} />
-              <p className='text-sm'>{formattedDate}</p>
+
+          {/* Score — prominently shown for evaluated */}
+          {showScore ? (
+            <div className="flex flex-col items-end">
+              <span className={`text-2xl font-extrabold leading-none ${scoreColor}`}>
+                {score}
+                <span className="text-xs font-normal text-slate-500">/10</span>
+              </span>
+              <span className="text-[10px] text-slate-500 mt-0.5">Score</span>
             </div>
-            <div className='flex flex-row gap-2 items-center'>
-              <Image src="/star.svg" alt="star" width={16} height={16} style={{ height: 'auto' }} />
-              <p className='text-sm'>{feedback?.totalScore || "---"}/100</p>
-            </div>
-          </div>
-          <p className='line-clamp-2 mt-5 text-sm'>
-            {feedback?.finalAssessment || "You have not completed this interview yet. Click to start practicing!"}
-          </p>
+          ) : (
+            <span
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ring-1 ${cfg.labelBg} ${cfg.labelColor}`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${cfg.dotColor}`} />
+              {cfg.label}
+            </span>
+          )}
         </div>
-        <div className="flex flex-row justify-between items-center mt-5">
-          <DisplayTechIcons techstack={techstack} />
-          <Button className='btn-primary'>
-            <Link href={
-              feedback ? `/interview/${interviewid}/feedback` : `/interview/${interviewid}`
-            }>
-              {feedback ? "View Feedback" : "Start Interview"}
+
+        {/* Role */}
+        <h3 className="!text-base !mt-0 capitalize leading-snug line-clamp-2">{role}</h3>
+
+        {/* Date + status (for evaluated, show both) */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-slate-500">{formattedDate}</span>
+          {showScore && (
+            <span
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ring-1 ${cfg.labelBg} ${cfg.labelColor}`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${cfg.dotColor}`} />
+              {cfg.label}
+            </span>
+          )}
+        </div>
+
+        {/* Action button */}
+        <div className="flex justify-end mt-auto pt-1">
+          {status === 'processing' ? (
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold ${cfg.btnClass}`}>
+              {cfg.btnIcon} Evaluating…
+            </span>
+          ) : (
+            <Link
+              href={href}
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition active:scale-[.97] ${cfg.btnClass}`}
+            >
+              {cfg.btnIcon}
+              {cfg.btnText}
             </Link>
-          </Button>
+          )}
         </div>
-
       </div>
-
     </div>
-  )
-}
+  );
+};
 
-export default InterviewCard
+export default InterviewCard;
